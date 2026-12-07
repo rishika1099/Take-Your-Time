@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Take Your Time for Meet",
+  "version": "0.1.0",
+  "description": "Hold your turn on Google Meet: a 'still talking' badge, a name card and quick phrases, drawn on your own video.",
+  "permissions": ["storage"],
+  "action": {
+    "default_title": "Take Your Time settings",
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "popup.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://meet.google.com/*"],
+      "js": ["src/inject.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://meet.google.com/*"],
+      "js": ["src/defaults.js", "src/content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Take Your Time settings</title>
+<style>
+  :root { --bg: #f2f5f5; --surface: #ffffff; --ink: #17262b; --muted: #5b6d72; --line: #d5dfe1; --accent: #1f7a68; color-scheme: light; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1719; --surface: #172326; --ink: #e4eef0; --muted: #94a8ad; --line: #2a3a3e; --accent: #4fbfa6; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; min-width: 340px; }
+  main { max-width: 520px; margin: 0 auto; padding: 18px 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+  h1 { font-size: 18px; margin: 0; }
+  p.lead { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  fieldset { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 12px; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  legend { font-weight: 700; padding: 0 4px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 13px; }
+  label small { font-weight: 400; color: var(--muted); }
+  input[type=text], input[type=number], textarea { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; width: 100%; }
+  input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+  textarea { min-height: 110px; resize: vertical; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > label { flex: 1 1 120px; }
+  input[type=color] { width: 44px; height: 30px; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: transparent; }
+  .keys { font-size: 12.5px; color: var(--muted); margin: 0; padding-left: 18px; }
+  kbd { font: 11.5px ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+  #saved { font-size: 12.5px; color: var(--accent); min-height: 1.2em; }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>Take Your Time</h1>
+    <p class="lead">These show on your own video in Google Meet, only when you turn them on.</p>
+  </div>
+
+  <fieldset>
+    <legend>Name card</legend>
+    <label for="name">Your name <small>Shown on your video when you press Alt+N</small>
+      <input type="text" id="name" maxlength="60" autocomplete="off">
+    </label>
+    <label for="subtitle">Second line (optional) <small>A role, team or pronouns, whatever you like</small>
+      <input type="text" id="subtitle" maxlength="80" autocomplete="off">
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Still talking badge</legend>
+    <label for="badgeText">Wording <small>Write it however feels right. It doesn't have to mention stuttering.</small>
+      <input type="text" id="badgeText" maxlength="50" autocomplete="off">
+    </label>
+    <div class="row">
+      <label for="badgeSeconds">Hide after (seconds) <small>0 keeps it on until you turn it off</small>
+        <input type="number" id="badgeSeconds" min="0" max="300">
+      </label>
+      <label for="nameCardSeconds">Name card time (seconds)
+        <input type="number" id="nameCardSeconds" min="0" max="300">
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Quick phrases</legend>
+    <label for="phrases">One per line <small>Alt+1 shows the first on your video, Alt+2 the second, and so on (up to 9). Each also has a button to send it to the chat.</small>
+      <textarea id="phrases"></textarea>
+    </label>
+    <label for="phraseSeconds">Show on video for (seconds)
+      <input type="number" id="phraseSeconds" min="2" max="60">
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Look and keys</legend>
+    <div class="row" style="align-items:center">
+      <input type="color" id="accent" aria-label="Badge color">
+      <span>Badge color</span>
+    </div>
+    <ul class="keys">
+      <li><kbd>Alt</kbd>+<kbd>S</kbd> (Option+S on Mac) turns the badge on or off</li>
+      <li><kbd>Alt</kbd>+<kbd>N</kbd> shows your name card</li>
+      <li><kbd>Alt</kbd>+<kbd>1</kbd> to <kbd>9</kbd> shows a quick phrase</li>
+    </ul>
+  </fieldset>
+  <div id="saved" role="status"></div>
+</main>
+<script src="src/defaults.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

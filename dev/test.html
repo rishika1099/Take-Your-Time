@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overlay test</title>
+<style>
+  body { font: 14px system-ui, sans-serif; margin: 16px; background: #eef2f3; }
+  video { width: 640px; max-width: 100%; background: #000; border-radius: 8px; display: block; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  #log { font: 12px ui-monospace, monospace; white-space: pre-wrap; }
+</style>
+<script>
+  // Fake camera: a moving gradient, so the overlay can be tested without a real webcam.
+  const fakeCanvas = document.createElement("canvas");
+  fakeCanvas.width = 1280; fakeCanvas.height = 720;
+  const fc = fakeCanvas.getContext("2d");
+  (function paint(t) {
+    const g = fc.createLinearGradient(0, 0, 1280, 720);
+    g.addColorStop(0, "#3a5a6a"); g.addColorStop(1, `hsl(${(t / 40) % 360},30%,35%)`);
+    fc.fillStyle = g; fc.fillRect(0, 0, 1280, 720);
+    fc.fillStyle = "#c9d6da"; fc.beginPath(); fc.arc(640, 340, 150, 0, Math.PI * 2); fc.fill();
+    requestAnimationFrame(paint);
+  })(0);
+  MediaDevices.prototype.getUserMedia = async function () { return fakeCanvas.captureStream(30); };
+</script>
+<script src="../extension/src/inject.js"></script>
+</head>
+<body>
+<video id="v" autoplay muted playsinline></video>
+<div class="row">
+  <button id="badge">Badge</button>
+  <button id="name">Name card</button>
+  <button id="cap">Phrase</button>
+  <button id="all">All on</button>
+  <button id="off">All off</button>
+</div>
+<div id="log"></div>
+<script>
+  const log = (m) => { document.getElementById("log").textContent += m + "\n"; };
+  const st = { badge: false, nameCard: false, caption: null,
+    settings: { name: "Sam Rivera", subtitle: "Product design", badgeText: "Still talking, one sec", accent: "#1f7a68" } };
+  const send = () => window.postMessage({ __tyt: "content", type: "state", state: st }, "*");
+  window.addEventListener("message", (e) => { if (e.data && e.data.__tyt === "page") log("page says: " + JSON.stringify(e.data)); });
+  navigator.mediaDevices.getUserMedia({ video: true }).then((s) => {
+    const t = s.getVideoTracks()[0];
+    log("track kind=" + t.kind + " ctor=" + t.constructor.name + " settings=" + JSON.stringify(t.getSettings()));
+    document.getElementById("v").srcObject = s;
+  }).catch((e) => log("error " + e));
+  document.getElementById("badge").onclick = () => { st.badge = !st.badge; send(); };
+  document.getElementById("name").onclick = () => { st.nameCard = !st.nameCard; send(); };
+  document.getElementById("cap").onclick = () => { st.caption = st.caption ? null : "I'm going to type this one in the chat"; send(); };
+  document.getElementById("all").onclick = () => { st.badge = true; st.nameCard = true; st.caption = "I'm going to type this one in the chat"; send(); };
+  document.getElementById("off").onclick = () => { st.badge = false; st.nameCard = false; st.caption = null; send(); };
+</script>
+</body>
+</html>

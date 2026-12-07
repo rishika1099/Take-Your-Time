@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Panel test</title>
+<script>
+  // Minimal stand-in for the chrome.* APIs the content script uses.
+  const store = { name: "Sam Rivera", subtitle: "Product design" };
+  window.chrome = {
+    storage: {
+      sync: { get: async (d) => ({ ...d, ...store }), set: async (o) => Object.assign(store, o) },
+      onChanged: { addListener() {} }
+    },
+    runtime: { sendMessage() { console.log("open settings"); } }
+  };
+  MediaDevices.prototype.getUserMedia = async function () {
+    const c = document.createElement("canvas"); c.width = 640; c.height = 360;
+    const x = c.getContext("2d"); setInterval(() => { x.fillStyle = "#345"; x.fillRect(0, 0, 640, 360); }, 33);
+    return c.captureStream(30);
+  };
+</script>
+<script src="../extension/src/inject.js"></script>
+<script src="../extension/src/defaults.js"></script>
+<script src="../extension/src/content.js"></script>
+</head>
+<body style="background:#202124;margin:0;height:100vh">
+<video id="v" autoplay muted playsinline style="width:480px;margin:16px 0 0 300px"></video>
+<script>navigator.mediaDevices.getUserMedia({ video: true }).then((s) => { document.getElementById("v").srcObject = s; });</script>
+</body>
+</html>
